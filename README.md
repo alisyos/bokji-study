@@ -40,21 +40,37 @@ npm run dev                     # http://localhost:3000 → ADMIN_EMAIL / ADMIN_
 
 ## Vercel 배포
 
-1. **GitHub에 올리기**: 이 폴더를 Git 저장소로 만들어 GitHub에 푸시합니다. (`.env.local`, `.pglite/`는 `.gitignore`로 제외됨)
-2. **Vercel 프로젝트 만들기**: Vercel 대시보드 → *Add New → Project* → 저장소 Import (Framework: Next.js 자동 인식).
-3. **DB 연결**: 프로젝트 → *Storage* → *Neon (Postgres)* 생성 후 프로젝트에 연결 → `DATABASE_URL`이 자동으로 등록됩니다.
-4. **이미지 저장소 연결**: *Storage* → *Blob* 생성 후 연결 → `BLOB_READ_WRITE_TOKEN` 자동 등록.
-5. **환경변수 추가** (*Settings → Environment Variables*):
-   - `AUTH_SECRET` — `npx auth secret`으로 만든 값
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` — 첫 관리자 계정
-6. **DB 초기화** (내 PC에서 한 번):
-   ```bash
-   npx vercel link
-   npx vercel env pull .env.local   # Neon DATABASE_URL 등을 받아옴
-   npm run db:migrate
-   npm run db:seed
-   ```
-7. **재배포** 후 사이트에 관리자 계정으로 로그인 → *사용자 관리*에서 학습자 계정을 만듭니다.
+운영 주소: https://bokji-study.vercel.app (프로젝트 `bokji-study`, GitHub `main` 브랜치에 푸시하면 자동 배포)
+
+구성 요소 (모두 싱가포르 `sin1` 리전, `vercel.json`에서 함수 리전 지정):
+
+| 항목 | 환경변수 |
+|---|---|
+| Neon Postgres (`bokji-study-db`) | `DATABASE_URL` 등 (연결 시 자동 등록) |
+| Vercel Blob (`bokji-study-images`, public) | `BLOB_READ_WRITE_TOKEN` (자동 등록) |
+| 로그인 세션 암호화 키 | `AUTH_SECRET` (Production에 등록됨) |
+
+`ADMIN_EMAIL`/`ADMIN_PASSWORD`는 시드 스크립트에서만 쓰므로 Vercel에 등록할 필요가 없습니다.
+
+### 운영 DB에 마이그레이션·시드 실행
+
+`vercel env pull`은 기본적으로 `.env.local`을 덮어씁니다. 로컬 개발 설정을 지키려면 다른 파일로 받으세요.
+
+```bash
+npx vercel env pull /tmp/prod.env --environment production --yes
+export DATABASE_URL=$(grep '^DATABASE_URL=' /tmp/prod.env | cut -d= -f2- | tr -d '"')
+node --import tsx scripts/migrate.ts
+ADMIN_EMAIL=... ADMIN_PASSWORD=... node --import tsx scripts/seed.ts
+rm /tmp/prod.env
+```
+
+### 새로 구성할 때 (참고)
+
+1. `vercel link --project bokji-study` → GitHub 저장소 연결
+2. `vercel integration add neon -m region=sin1 --no-env-pull` (처음엔 브라우저에서 Neon 약관 동의 필요)
+3. `vercel blob create-store <이름> --access public --region sin1`
+4. `AUTH_SECRET` 등록 (`npx auth secret`으로 생성). 미리보기(Preview) 배포도 쓰려면 대시보드 *Settings → Environment Variables*에서 Preview에도 추가
+5. 위의 마이그레이션·시드 실행 → `vercel deploy --prod` 또는 `main`에 푸시
 
 스키마를 바꿨다면 `npm run db:generate`로 마이그레이션을 만들고 `npm run db:migrate`로 적용합니다.
 `npm run db:seed -- --force`는 기존 문항을 원본 값으로 되돌립니다(관리자 수정 내용이 덮어써지므로 주의).
