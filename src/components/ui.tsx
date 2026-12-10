@@ -50,6 +50,7 @@ export function Btn({
   icon,
   disabled,
   type = 'button',
+  expanded,
 }: {
   onClick?: () => void;
   children: ReactNode;
@@ -57,9 +58,10 @@ export function Btn({
   icon?: IconName;
   disabled?: boolean;
   type?: 'button' | 'submit';
+  expanded?: boolean;
 }) {
   return (
-    <button className={'btn ' + style} type={type} onClick={onClick} disabled={disabled}>
+    <button className={'btn ' + style} type={type} onClick={onClick} disabled={disabled} aria-expanded={expanded}>
       {icon && <Icon name={icon} />}
       {children}
     </button>

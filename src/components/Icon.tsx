@@ -9,6 +9,7 @@ const paths = {
   search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
   bookmark: '<path d="M6 4h12v16l-6-4-6 4z"/>',
   play: '<path d="m9 5 10 7-10 7z"/>',
+  shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
   refresh: '<path d="M19 11a7 7 0 1 0-1 5m1-11v6h-6"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3 6"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',

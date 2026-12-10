@@ -16,6 +16,16 @@ export const know = (q: Question) => q.topic || subjects[q.subject];
 export const topicKey = (q: Question) => q.topic || '과목 ' + q.subject;
 export const isCorrect = (q: Question, selected: number) => q.answers.length === 0 || q.answers.includes(selected);
 
+/** Fisher–Yates로 섞은 새 배열을 돌려준다(원본은 그대로). */
+export function shuffled<T>(items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export type Metrics = { tried: number; correct: number; wrong: number; accuracy: number | null; total: number };
 
 export function metrics(data: StudyData, items: Question[]): Metrics {

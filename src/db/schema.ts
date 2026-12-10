@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -63,6 +64,20 @@ export const userRecords = pgTable(
     time: bigint('time', { mode: 'number' }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.questionId] })],
+);
+
+/** 풀이 1회마다 고른 선택지를 남긴다(이전 답변 보기용). */
+export const userAttempts = pgTable(
+  'user_attempts',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    userId: userRef(),
+    questionId: text('question_id').notNull(),
+    selected: integer('selected').notNull(),
+    ok: boolean('ok').notNull(),
+    time: bigint('time', { mode: 'number' }).notNull(),
+  },
+  (t) => [index('user_attempts_user_question_time_idx').on(t.userId, t.questionId, t.time)],
 );
 
 export const userNotes = pgTable(

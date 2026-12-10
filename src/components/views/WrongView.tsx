@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { NOTE_LIMIT } from '@/lib/constants';
-import { recentWrong, repeatTopics, wrongHistory } from '@/lib/study';
+import { recentWrong, repeatTopics, shuffled, wrongHistory } from '@/lib/study';
 import { Btn, Empty, Heading, LinkBtn } from '../ui';
 import { useStudy } from '../StudyProvider';
 import { QuestionRow, TopicRows } from './common';
@@ -25,9 +25,14 @@ export function WrongView() {
       <section className="panel spaced">
         <div className="panel-title">
           <h2>문제별 기록</h2>
-          <Btn style="solid" icon="refresh" disabled={!pool.length} onClick={() => start(pool, '/wrong')}>
-            목록 다시 풀기
-          </Btn>
+          <div>
+            <Btn icon="shuffle" disabled={!pool.length} onClick={() => start(shuffled(pool), '/wrong')}>
+              랜덤으로 풀기
+            </Btn>{' '}
+            <Btn style="solid" icon="refresh" disabled={!pool.length} onClick={() => start(pool, '/wrong')}>
+              목록 다시 풀기
+            </Btn>
+          </div>
         </div>
         <div className="chips">
           {(

@@ -21,6 +21,8 @@ export type KeyTopic = { topic: string; subject: number; summary: string; aliase
 
 export type Rec = { attempts: number; miss: number; ok: boolean; time: number };
 
+export type Attempt = { selected: number; ok: boolean; time: number };
+
 export type QuizSession = { ids: string[]; index: number; back: string };
 
 export type StudyData = {

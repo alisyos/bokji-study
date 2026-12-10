@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { subjects, years } from '@/lib/constants';
-import { filtersFromQuery, filtersToQuery, fmt, matched, type BankFilters } from '@/lib/study';
+import { filtersFromQuery, filtersToQuery, fmt, matched, shuffled, type BankFilters } from '@/lib/study';
 import { Icon } from '../Icon';
 import { Btn, Empty, Heading } from '../ui';
 import { useStudy } from '../StudyProvider';
@@ -115,9 +115,14 @@ export function BankView() {
           <p className="quiet" aria-live="polite">
             검색 결과 <strong>{fmt(matches.length)}</strong>문항
           </p>
-          <Btn style="solid" icon="play" disabled={!matches.length} onClick={() => start(matches, current)}>
-            검색 결과 풀기
-          </Btn>
+          <div>
+            <Btn icon="shuffle" disabled={!matches.length} onClick={() => start(shuffled(matches), current)}>
+              랜덤으로 풀기
+            </Btn>{' '}
+            <Btn style="solid" icon="play" disabled={!matches.length} onClick={() => start(matches, current)}>
+              검색 결과 풀기
+            </Btn>
+          </div>
         </div>
         {matches.length ? (
           <div className="question-list">

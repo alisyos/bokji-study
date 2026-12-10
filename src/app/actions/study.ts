@@ -1,11 +1,11 @@
 'use server';
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb, schema } from '@/db';
 import { NOTE_LIMIT } from '@/lib/constants';
 import { requireUser } from '@/lib/session';
-import type { Rec } from '@/lib/types';
+import type { Attempt, Rec } from '@/lib/types';
 
 const id = z.string().min(1).max(100);
 
@@ -22,6 +22,7 @@ export async function gradeQuestion(questionId: string, selected: number): Promi
   if (!q) throw new Error('문제를 찾을 수 없습니다.');
   const ok = q.answers.length === 0 || q.answers.includes(selected);
   const time = Date.now();
+  await db.insert(schema.userAttempts).values({ userId: user.id, questionId, selected, ok, time });
   const [row] = await db
     .insert(schema.userRecords)
     .values({ userId: user.id, questionId, attempts: 1, miss: ok ? 0 : 1, ok, time })
@@ -36,6 +37,19 @@ export async function gradeQuestion(questionId: string, selected: number): Promi
     })
     .returning();
   return { questionId, attempts: row.attempts, miss: row.miss, ok: row.ok, time: row.time };
+}
+
+/** 이 사용자가 해당 문제에서 고른 답을 최신순으로 돌려준다. */
+export async function getAttempts(questionId: string): Promise<Attempt[]> {
+  const user = await requireUser();
+  id.parse(questionId);
+  const db = await getDb();
+  return db
+    .select({ selected: schema.userAttempts.selected, ok: schema.userAttempts.ok, time: schema.userAttempts.time })
+    .from(schema.userAttempts)
+    .where(and(eq(schema.userAttempts.userId, user.id), eq(schema.userAttempts.questionId, questionId)))
+    .orderBy(desc(schema.userAttempts.time), desc(schema.userAttempts.id))
+    .limit(50);
 }
 
 export async function setSaved(questionId: string, saved: boolean) {

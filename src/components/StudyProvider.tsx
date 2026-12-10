@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useRouter } from 'next/navigation';
 import * as actions from '@/app/actions/study';
 import { LEGACY_STORE_KEY, NOTE_LIMIT } from '@/lib/constants';
-import { isCorrect } from '@/lib/study';
+import { isCorrect, shuffled } from '@/lib/study';
 import type { KeyTopic, Question, QuizSession, StudyData } from '@/lib/types';
 
 export type SessionUser = { id: string; name: string; email: string; role: 'user' | 'admin' };
@@ -100,7 +100,7 @@ export function StudyProvider({
       return;
     }
     start(
-      qa.filter((q) => q.type === 'practice'),
+      shuffled(qa.filter((q) => q.type === 'practice')),
       '/',
     );
   }, [byId, data.last, data.session, qa, router, start]);
